@@ -1,8 +1,18 @@
-function Header({ email, token }) {
+import Logoff from '../features/Logoff.jsx';
+import { useAuth } from '../contexts/AuthContext.jsx';
+
+function Header() {
+  const { email, isAuthenticated } = useAuth();
+
   return (
     <header>
       <h1>My Tasks</h1>
-      {token && email && <p>Signed in as {email}</p>}
+      {isAuthenticated && (
+        <>
+          <p>Signed in as {email}</p>
+          <Logoff />
+        </>
+      )}
     </header>
   );
 }
