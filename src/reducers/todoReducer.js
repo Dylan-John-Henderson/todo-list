@@ -9,15 +9,20 @@ export const TODO_ACTIONS = {
   ADD_TODO_SUCCESS: 'ADD_TODO_SUCCESS',
   ADD_TODO_ERROR: 'ADD_TODO_ERROR',
 
-  // Complete todo operations
-  COMPLETE_TODO_START: 'COMPLETE_TODO_START',
-  COMPLETE_TODO_SUCCESS: 'COMPLETE_TODO_SUCCESS',
-  COMPLETE_TODO_ERROR: 'COMPLETE_TODO_ERROR',
+  // Toggle (complete / uncomplete) todo operations
+  TOGGLE_TODO_START: 'TOGGLE_TODO_START',
+  TOGGLE_TODO_SUCCESS: 'TOGGLE_TODO_SUCCESS',
+  TOGGLE_TODO_ERROR: 'TOGGLE_TODO_ERROR',
 
   // Update todo operations
   UPDATE_TODO_START: 'UPDATE_TODO_START',
   UPDATE_TODO_SUCCESS: 'UPDATE_TODO_SUCCESS',
   UPDATE_TODO_ERROR: 'UPDATE_TODO_ERROR',
+
+  // Delete todo operations
+  DELETE_TODO_START: 'DELETE_TODO_START',
+  DELETE_TODO_SUCCESS: 'DELETE_TODO_SUCCESS',
+  DELETE_TODO_ERROR: 'DELETE_TODO_ERROR',
 
   // UI operations
   SET_SORT: 'SET_SORT',
@@ -96,24 +101,26 @@ export function todoReducer(state, action) {
         error: action.payload.message,
       };
 
-    // Complete todo operations
-    case TODO_ACTIONS.COMPLETE_TODO_START:
-      // Optimistic update: mark the todo complete right away
+    // Toggle todo operations
+    case TODO_ACTIONS.TOGGLE_TODO_START:
+      // Optimistic update: flip the todo's completed state right away
       return {
         ...state,
         todoList: state.todoList.map((todo) =>
-          todo.id === action.payload.id ? { ...todo, isCompleted: true } : todo
+          todo.id === action.payload.id
+            ? { ...todo, isCompleted: !todo.isCompleted }
+            : todo
         ),
         error: '',
       };
 
-    case TODO_ACTIONS.COMPLETE_TODO_SUCCESS:
+    case TODO_ACTIONS.TOGGLE_TODO_SUCCESS:
       return {
         ...state,
         dataVersion: state.dataVersion + 1,
       };
 
-    case TODO_ACTIONS.COMPLETE_TODO_ERROR:
+    case TODO_ACTIONS.TOGGLE_TODO_ERROR:
       // Roll back to the original todo
       return {
         ...state,
@@ -153,6 +160,34 @@ export function todoReducer(state, action) {
         ),
         error: action.payload.message,
       };
+
+    // Delete todo operations
+    case TODO_ACTIONS.DELETE_TODO_START:
+      // Optimistic update: remove the todo right away
+      return {
+        ...state,
+        todoList: state.todoList.filter(
+          (todo) => todo.id !== action.payload.id
+        ),
+        error: '',
+      };
+
+    case TODO_ACTIONS.DELETE_TODO_SUCCESS:
+      return {
+        ...state,
+        dataVersion: state.dataVersion + 1,
+      };
+
+    case TODO_ACTIONS.DELETE_TODO_ERROR: {
+      // Roll back: put the todo back where it was
+      const restoredList = [...state.todoList];
+      restoredList.splice(action.payload.index, 0, action.payload.originalTodo);
+      return {
+        ...state,
+        todoList: restoredList,
+        error: action.payload.message,
+      };
+    }
 
     // UI operations
     case TODO_ACTIONS.SET_SORT:

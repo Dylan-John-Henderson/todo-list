@@ -1,12 +1,31 @@
 import { useMemo } from 'react';
 import TodoListItem from './TodoListItem.jsx';
+import { EmptyState } from '../../../shared/StatusMessage.jsx';
+import styles from './TodoList.module.css';
+
+const EMPTY_MESSAGES = {
+  all: {
+    title: 'No todos yet',
+    message: 'Add your first todo above to get started.',
+  },
+  active: {
+    title: 'All caught up',
+    message: 'You have no active todos. Add one above or enjoy the break.',
+  },
+  completed: {
+    title: 'Nothing completed yet',
+    message: 'Tick off a todo and it will show up here.',
+  },
+};
 
 function TodoList({
   todoList,
-  onCompleteTodo,
+  onToggleTodo,
   onUpdateTodo,
+  onDeleteTodo,
   dataVersion,
   statusFilter,
+  hasSearch,
 }) {
   // Filter by the status chosen in the URL (?status=active|completed)
   const filteredTodoList = useMemo(() => {
@@ -30,28 +49,25 @@ function TodoList({
     };
   }, [todoList, dataVersion, statusFilter]);
 
-  const getEmptyMessage = () => {
-    switch (statusFilter) {
-      case 'completed':
-        return 'No completed todos yet. Complete some tasks to see them here.';
-      case 'active':
-        return 'No active todos. Add a todo above to get started.';
-      case 'all':
-      default:
-        return 'Add todo above to get started.';
-    }
-  };
+  if (filteredTodoList.todos.length === 0) {
+    const { title, message } = hasSearch
+      ? {
+          title: 'No matching todos',
+          message: 'Try a different search term or clear the search box.',
+        }
+      : EMPTY_MESSAGES[statusFilter] ?? EMPTY_MESSAGES.all;
+    return <EmptyState title={title} message={message} />;
+  }
 
-  return filteredTodoList.todos.length === 0 ? (
-    <p>{getEmptyMessage()}</p>
-  ) : (
-    <ul>
+  return (
+    <ul className={styles.list}>
       {filteredTodoList.todos.map((todo) => (
         <TodoListItem
           key={todo.id}
           todo={todo}
-          onCompleteTodo={onCompleteTodo}
+          onToggleTodo={onToggleTodo}
           onUpdateTodo={onUpdateTodo}
+          onDeleteTodo={onDeleteTodo}
         />
       ))}
     </ul>

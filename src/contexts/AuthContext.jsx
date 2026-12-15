@@ -28,24 +28,29 @@ export function AuthProvider({ children }) {
       };
 
       const res = await fetch('/api/users/logon', options);
-      const data = await res.json();
+      // A failed request may not return JSON, so don't let parsing throw
+      const data = await res.json().catch(() => ({}));
 
       if (res.status === 200 && data.csrfToken) {
         // Success: Update state
         setEmail(data.email || userEmail);
         setToken(data.csrfToken);
         return { success: true };
-      } else {
-        // Failure: Return error
-        return {
-          success: false,
-          error: `Authentication failed: ${data?.message}`,
-        };
       }
+
+      // Failure: show a friendly message without echoing server details
+      return {
+        success: false,
+        error:
+          res.status === 401 || res.status === 400
+            ? 'That email and password combination is incorrect.'
+            : 'We could not log you on right now. Please try again shortly.',
+      };
     } catch {
       return {
         success: false,
-        error: 'Network error during login',
+        error:
+          'Could not reach the server. Please check your internet connection.',
       };
     }
   };
@@ -71,14 +76,14 @@ export function AuthProvider({ children }) {
       if (!res.ok) {
         return {
           success: false,
-          error: `Logoff failed with status ${res.status}`,
+          error: 'Log off failed. Please try again.',
         };
       }
       return { success: true };
     } catch {
       return {
         success: false,
-        error: 'Network error during logoff',
+        error: 'Could not reach the server to log off.',
       };
     } finally {
       // Clear state always, whether the API call succeeded or failed

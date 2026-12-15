@@ -1,45 +1,43 @@
 import { NavLink } from 'react-router';
 import { useAuth } from '../contexts/AuthContext.jsx';
+import styles from './Navigation.module.css';
 
 // NavLink calls this with { isActive } so the current page's link stands out
-function navLinkStyle({ isActive }) {
-  return {
-    fontWeight: isActive ? 'bold' : 'normal',
-    textDecoration: isActive ? 'underline' : 'none',
-  };
+function navLinkClass({ isActive }) {
+  return isActive ? `${styles.link} ${styles.active}` : styles.link;
 }
 
 function Navigation() {
   const { isAuthenticated } = useAuth();
 
   return (
-    <nav>
-      <ul style={{ listStyle: 'none', display: 'flex', gap: '1rem', padding: 0 }}>
-        <li>
-          <NavLink to="/about" style={navLinkStyle}>
-            About
-          </NavLink>
-        </li>
+    <nav aria-label="Main">
+      <ul className={styles.list}>
         {isAuthenticated ? (
           <>
             <li>
-              <NavLink to="/todos" style={navLinkStyle}>
+              <NavLink to="/todos" className={navLinkClass}>
                 Todos
               </NavLink>
             </li>
             <li>
-              <NavLink to="/profile" style={navLinkStyle}>
+              <NavLink to="/profile" className={navLinkClass}>
                 Profile
               </NavLink>
             </li>
           </>
         ) : (
           <li>
-            <NavLink to="/login" style={navLinkStyle}>
-              Login
+            <NavLink to="/login" className={navLinkClass}>
+              Log On
             </NavLink>
           </li>
         )}
+        <li>
+          <NavLink to="/about" className={navLinkClass}>
+            About
+          </NavLink>
+        </li>
       </ul>
     </nav>
   );

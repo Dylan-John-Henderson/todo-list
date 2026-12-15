@@ -1,0 +1,22 @@
+.field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.error {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-danger);
+}
+
+.count {
+  margin: var(--space-1) 0 0 auto;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}

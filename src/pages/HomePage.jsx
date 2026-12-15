@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { useAuth } from '../contexts/AuthContext.jsx';
+import { LoadingState } from '../shared/StatusMessage.jsx';
 
 // Root route: sends users to their todos or to the login page
 function HomePage() {
@@ -15,11 +16,7 @@ function HomePage() {
     }
   }, [isAuthenticated, navigate]);
 
-  return (
-    <div>
-      <p>Redirecting...</p>
-    </div>
-  );
+  return <LoadingState message="Redirecting..." />;
 }
 
 export default HomePage;
