@@ -1,0 +1,88 @@
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-md);
+}
+
+.text {
+  flex: 1 1 12rem;
+  margin: 0;
+}
+
+.loading {
+  color: var(--color-text-muted);
+  background-color: var(--color-surface);
+  border: 1px dashed var(--color-border);
+}
+
+.spinner {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 3px solid var(--color-primary-soft);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.error {
+  color: var(--color-danger-hover);
+  background-color: var(--color-danger-soft);
+  border: 1px solid var(--color-danger);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  font-weight: 700;
+  color: var(--color-on-primary);
+  background-color: var(--color-danger);
+  border-radius: 50%;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.empty {
+  justify-content: center;
+  padding: var(--space-6) var(--space-4);
+  color: var(--color-text-muted);
+  text-align: left;
+  background-color: var(--color-surface);
+  border: 1px dashed var(--color-border);
+}
+
+.emptyIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: var(--text-lg);
+  color: var(--color-accent);
+  background-color: var(--color-accent-soft);
+  border-radius: 50%;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-text);
+}

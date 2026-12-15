@@ -1,16 +1,17 @@
 import { Link, useLocation } from 'react-router';
+import styles from './Page.module.css';
 
 function NotFoundPage() {
   const { pathname } = useLocation();
 
   return (
-    <div>
+    <div className={styles.card}>
       <h2>404: Page Not Found</h2>
-      <p>
+      <p className={styles.muted}>
         Sorry, there is no page at <code>{pathname}</code>.
       </p>
       <p>Try one of these instead:</p>
-      <ul>
+      <ul className={styles.links}>
         <li>
           <Link to="/">Home</Link>
         </li>

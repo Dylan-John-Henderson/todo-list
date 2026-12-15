@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useAuth } from '../contexts/AuthContext.jsx';
+import Button from '../shared/Button.jsx';
+import styles from './Logoff.module.css';
 
 function Logoff() {
   const { logout } = useAuth();
@@ -24,11 +26,20 @@ function Logoff() {
   }
 
   return (
-    <div>
-      {logoffError && <p className="error">{logoffError}</p>}
-      <button type="button" onClick={handleLogoff} disabled={isLoggingOff}>
+    <div className={styles.logoff}>
+      {logoffError && (
+        <p className={styles.error} role="alert">
+          {logoffError}
+        </p>
+      )}
+      <Button
+        variant="secondary"
+        size="sm"
+        onClick={handleLogoff}
+        disabled={isLoggingOff}
+      >
         {isLoggingOff ? 'Logging off...' : 'Log Off'}
-      </button>
+      </Button>
     </div>
   );
 }

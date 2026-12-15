@@ -1,5 +1,9 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router';
 import { useAuth } from '../contexts/AuthContext.jsx';
+import { LoadingState, ErrorState } from '../shared/StatusMessage.jsx';
+import { assertOk, getFriendlyErrorMessage } from '../utils/errorMessages.js';
+import styles from './Page.module.css';
 
 function ProfilePage() {
   const { email, token, isAuthenticated } = useAuth();
@@ -28,24 +32,22 @@ function ProfilePage() {
         // Relative path so the request goes through the Vite proxy
         const response = await fetch('/api/tasks', options);
 
-        if (response.status === 401) {
-          throw new Error('Unauthorized');
+        // The API answers 404 when the user has no todos yet
+        let tasks = [];
+        if (response.status !== 404) {
+          assertOk(response);
+          const data = await response.json();
+          tasks = data.tasks ?? [];
         }
-
-        if (!response.ok) {
-          throw new Error('Failed to fetch todos');
-        }
-
-        const todos = await response.json();
 
         // Calculate statistics
-        const total = todos.tasks.length;
-        const completed = todos.tasks.filter((todo) => todo.isCompleted).length;
+        const total = tasks.length;
+        const completed = tasks.filter((todo) => todo.isCompleted).length;
         const active = total - completed;
 
         setTodoStats({ total, completed, active });
       } catch (err) {
-        setError(`Error loading statistics: ${err.message}`);
+        setError(getFriendlyErrorMessage('load your statistics', err));
       } finally {
         setLoading(false);
       }
@@ -63,34 +65,58 @@ function ProfilePage() {
     <div>
       <h2>Profile</h2>
 
-      <section>
+      <section className={styles.card}>
         <h3>Account</h3>
-        <p>
-          <strong>Name:</strong> {email}
-        </p>
-        <p>
-          <strong>Status:</strong> {isAuthenticated ? 'Logged in' : 'Logged out'}
-        </p>
+        <dl className={styles.details}>
+          <dt>Email</dt>
+          <dd>{email}</dd>
+          <dt>Status</dt>
+          <dd>{isAuthenticated ? 'Logged in' : 'Logged out'}</dd>
+        </dl>
       </section>
 
-      <section>
+      <section className={styles.card}>
         <h3>Todo Statistics</h3>
         {loading ? (
-          <p>Loading statistics...</p>
+          <LoadingState message="Loading statistics..." />
         ) : error ? (
-          <p className="error">{error}</p>
+          <ErrorState message={error} />
+        ) : todoStats.total === 0 ? (
+          <p className={styles.muted}>
+            You don't have any todos yet. <Link to="/todos">Add one now</Link>.
+          </p>
         ) : (
           <>
-            <ul>
-              <li>Total todos: {todoStats.total}</li>
-              <li>Completed: {todoStats.completed}</li>
-              <li>Active: {todoStats.active}</li>
+            <ul className={styles.stats}>
+              <li className={styles.stat}>
+                <span className={styles.statValue}>{todoStats.total}</span>
+                <span className={styles.statLabel}>Total</span>
+              </li>
+              <li className={styles.stat}>
+                <span className={styles.statValue}>{todoStats.active}</span>
+                <span className={styles.statLabel}>Active</span>
+              </li>
+              <li className={styles.stat}>
+                <span className={styles.statValue}>{todoStats.completed}</span>
+                <span className={styles.statLabel}>Completed</span>
+              </li>
             </ul>
-            {todoStats.total > 0 ? (
-              <p>You have completed {completionPercent}% of your todos.</p>
-            ) : (
-              <p>You don't have any todos yet.</p>
-            )}
+            <div
+              className={styles.progress}
+              role="progressbar"
+              aria-valuenow={completionPercent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Todos completed"
+            >
+              <div
+                className={styles.progressBar}
+                style={{ width: `${completionPercent}%` }}
+              />
+            </div>
+            <p className={styles.muted}>
+              You have completed {completionPercent}% of your todos.
+            </p>
           </>
         )}
       </section>

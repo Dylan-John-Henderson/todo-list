@@ -1,12 +1,19 @@
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
+import styles from './StatusFilter.module.css';
+
+const STATUS_OPTIONS = [
+  { value: 'all', label: 'All' },
+  { value: 'active', label: 'Active' },
+  { value: 'completed', label: 'Completed' },
+];
 
 // Status filter stored in the URL (?status=active|completed) so it can be
 // bookmarked, shared and stepped through with back/forward
 function StatusFilter() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const currentStatus = searchParams.get('status') || 'all';
 
-  const handleStatusChange = (status) => {
+  function buildSearch(status) {
     const nextParams = new URLSearchParams(searchParams);
 
     if (status === 'all') {
@@ -22,22 +29,28 @@ function StatusFilter() {
       nextParams.set('limit', '99');
     }
 
-    setSearchParams(nextParams);
-  };
+    return `?${nextParams}`;
+  }
 
   return (
-    <div>
-      <label htmlFor="statusFilter">Show:</label>
-      <select
-        id="statusFilter"
-        value={currentStatus}
-        onChange={(e) => handleStatusChange(e.target.value)}
-      >
-        <option value="all">All Todos</option>
-        <option value="active">Active Todos</option>
-        <option value="completed">Completed Todos</option>
-      </select>
-    </div>
+    <nav aria-label="Filter todos by status">
+      <ul className={styles.tabs}>
+        {STATUS_OPTIONS.map(({ value, label }) => {
+          const isActive = value === currentStatus;
+          return (
+            <li key={value}>
+              <Link
+                to={{ search: buildSearch(value) }}
+                className={`${styles.tab} ${isActive ? styles.active : ''}`}
+                aria-current={isActive ? 'page' : undefined}
+              >
+                {label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
 

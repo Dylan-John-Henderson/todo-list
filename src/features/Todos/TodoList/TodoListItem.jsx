@@ -1,8 +1,15 @@
+import { useState } from 'react';
 import TextInputWithLabel from '../../../shared/TextInputWithLabel';
-import { isValidTodoTitle } from '../../../utils/todoValidation';
+import Button from '../../../shared/Button';
+import {
+  getTodoTitleError,
+  sanitizeText,
+  TODO_TITLE_MAX_LENGTH,
+} from '../../../utils/todoValidation';
 import useEditableTitle from '../../../hooks/useEditableTitle';
+import styles from './TodoListItem.module.css';
 
-function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
+function TodoListItem({ todo, onToggleTodo, onUpdateTodo, onDeleteTodo }) {
   const {
     isEditing,
     workingTitle,
@@ -11,55 +18,111 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
     updateTitle,
     finishEdit,
   } = useEditableTitle(todo.title);
+  const [hasTriedSave, setHasTriedSave] = useState(false);
+
+  const titleError = getTodoTitleError(workingTitle);
+  const checkboxId = `checkbox${todo.id}`;
 
   function handleEdit(event) {
     updateTitle(event.target.value);
   }
 
+  function handleStartEditing() {
+    setHasTriedSave(false);
+    startEditing();
+  }
+
   function handleUpdate(event) {
-    if (!isEditing) return;
     event.preventDefault();
-    if (!isValidTodoTitle(workingTitle)) return;
-    const finalTitle = finishEdit();
-    onUpdateTodo({ ...todo, title: finalTitle });
+    if (!isEditing) return;
+    setHasTriedSave(true);
+    if (titleError) return;
+    const finalTitle = sanitizeText(finishEdit());
+    if (finalTitle !== todo.title) {
+      onUpdateTodo({ ...todo, title: finalTitle });
+    }
+  }
+
+  function handleKeyDown(event) {
+    if (event.key === 'Escape') {
+      cancelEdit();
+    }
+  }
+
+  const itemClass = [styles.item, todo.isCompleted && styles.completed]
+    .filter(Boolean)
+    .join(' ');
+
+  if (isEditing) {
+    return (
+      <li className={itemClass}>
+        <form
+          className={styles.editForm}
+          onSubmit={handleUpdate}
+          onKeyDown={handleKeyDown}
+          noValidate
+        >
+          <TextInputWithLabel
+            elementId={`todoTitle${todo.id}`}
+            labelText={`Edit "${todo.title}"`}
+            hideLabel
+            value={workingTitle}
+            maxLength={TODO_TITLE_MAX_LENGTH}
+            error={hasTriedSave ? titleError : ''}
+            onChange={handleEdit}
+          />
+          <div className={styles.actions}>
+            <Button variant="secondary" size="sm" onClick={cancelEdit}>
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              size="sm"
+              disabled={hasTriedSave && Boolean(titleError)}
+            >
+              Save
+            </Button>
+          </div>
+        </form>
+      </li>
+    );
   }
 
   return (
-    <li>
-      <form onSubmit={handleUpdate}>
-        {isEditing ? (
-          <>
-            <TextInputWithLabel
-              elementId={`todoTitle${todo.id}`}
-              labelText="Todo"
-              value={workingTitle}
-              onChange={handleEdit}
-            />
-            <button type="button" onClick={cancelEdit}>
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleUpdate}
-              disabled={!isValidTodoTitle(workingTitle)}
-            >
-              Update
-            </button>
-          </>
-        ) : (
-          <>
-            <label>
-              <input
-                type="checkbox"
-                id={`checkbox${todo.id}`}
-                checked={todo.isCompleted}
-                onChange={() => onCompleteTodo(todo.id)}
-              />
-            </label>
-            <span onClick={startEditing}>{todo.title}</span>
-          </>
-        )}
-      </form>
+    <li className={itemClass}>
+      <div className={styles.view}>
+        <input
+          type="checkbox"
+          id={checkboxId}
+          className={styles.checkbox}
+          checked={todo.isCompleted}
+          onChange={() => onToggleTodo(todo.id)}
+        />
+        <label htmlFor={checkboxId} className={styles.title}>
+          <span className="visually-hidden">
+            {todo.isCompleted ? 'Mark as active: ' : 'Mark as complete: '}
+          </span>
+          {todo.title}
+        </label>
+        <div className={styles.actions}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleStartEditing}
+            aria-label={`Edit "${todo.title}"`}
+          >
+            Edit
+          </Button>
+          <Button
+            variant="danger"
+            size="sm"
+            onClick={() => onDeleteTodo(todo.id)}
+            aria-label={`Delete "${todo.title}"`}
+          >
+            Delete
+          </Button>
+        </div>
+      </div>
     </li>
   );
 }

@@ -1,0 +1,27 @@
+.form {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  margin-bottom: var(--space-5);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Line the button up with the input, below the label */
+.submit {
+  margin-top: calc(var(--text-sm) * 1.6 + var(--space-1));
+}
+
+@media (max-width: 480px) {
+  .form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .submit {
+    margin-top: 0;
+  }
+}
